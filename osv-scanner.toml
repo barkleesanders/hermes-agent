@@ -1,0 +1,28 @@
+# Dated exceptions for advisories filed against this package itself (hermes-agent 0.16.0).
+# Each entry was checked 2026-12-21 against the upstream NousResearch/hermes-agent fix.
+# Remove an entry when the fork is rebased onto an upstream release that contains the fix.
+
+[[IgnoredVulns]]
+id = "GHSA-xq87-v97r-jw5g"
+effectiveUntil = 2027-06-21
+reason = "CVE-2026-14783 skill_view path traversal: upstream fix 56f833ef (PR #40566) is already present in this fork (tools/skills_tool.py _skill_lookup_path_error; tests/tools/test_skill_view_traversal.py, 9 passed). OSV keys on version 0.17.0 only."
+
+[[IgnoredVulns]]
+id = "GHSA-mv8x-fg99-32mf"
+effectiveUntil = 2027-06-21
+reason = "CVE-2026-10222 _sanitize_env_lines injection: upstream fix b944c6e8 backported in 9414075d0 (hermes_cli/config.py) with regression tests in tests/hermes_cli/test_config.py. OSV keys on version 0.18.0 only."
+
+[[IgnoredVulns]]
+id = "GHSA-xq8w-9jvx-gm3v"
+effectiveUntil = 2027-06-21
+reason = "CVE-2026-10221 todo-snapshot injection: OSV lists no fixed version; upstream main fix PR #69860 (2ca38e5d) backported in 9414075d0 (agent/conversation_compression.py, tools/todo_tool.py) with tests/agent/test_todo_snapshot_compression.py."
+
+[[IgnoredVulns]]
+id = "GHSA-pmqc-57g8-c22c"
+effectiveUntil = 2027-06-21
+reason = "CVE-2026-10224 Feishu webhook quota exhaustion: OSV lists no fixed version; upstream main fix e22583c7 (PR #153694) backported in 9414075d0 (gateway/platforms/feishu.py) with tests/gateway/test_feishu_webhook_quota.py."
+
+[[IgnoredVulns]]
+id = "GHSA-5p65-6hm5-c89p"
+effectiveUntil = 2027-03-21
+reason = "CVE-2026-14625 shell.exec skips check_all_command_guards: NO upstream fix published (advisory and upstream main gateway/session_shell.py checked 2026-12-21). Retired repo; shell.exec lives in tui_gateway/server.py. Short expiry so it is re-checked."
