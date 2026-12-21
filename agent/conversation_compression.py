@@ -51,6 +51,51 @@ COMPACTION_STATUS = (
 )
 
 
+def _extract_message_text(content: Any) -> str:
+    """Return plain text from a string or multimodal list message content."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = [
+            str(part.get("text") or "")
+            for part in content
+            if isinstance(part, dict) and part.get("type") == "text"
+        ]
+        return "\n".join(p for p in parts if p)
+    return ""
+
+
+def _strip_stale_todo_snapshot(content: Any) -> Any:
+    """Remove a previously merged todo-snapshot block from message content.
+
+    Snapshot merges (see the injection site in ``compress_context``) always
+    append the block at the end of the trailing user turn, so a surviving
+    header marks stale todo state from an earlier compaction boundary.
+    Stripping before re-injection keeps repeated boundaries from
+    accumulating outdated snapshots (#26981).
+    """
+    from tools.todo_tool import TODO_INJECTION_HEADER
+
+    if isinstance(content, str):
+        idx = content.find(TODO_INJECTION_HEADER)
+        if idx == -1:
+            return content
+        return content[:idx].rstrip()
+    if isinstance(content, list):
+        return [
+            part
+            for part in content
+            if not (
+                isinstance(part, dict)
+                and part.get("type") == "text"
+                and str(part.get("text") or "")
+                .lstrip()
+                .startswith(TODO_INJECTION_HEADER)
+            )
+        ]
+    return content
+
+
 def _compression_lock_holder(agent: Any) -> str:
     """Build a unique holder id for the lock: pid:tid:agent-instance:uuid.
 
@@ -500,7 +545,56 @@ def compress_context(
 
     todo_snapshot = agent._todo_store.format_for_injection()
     if todo_snapshot:
-        compressed.append({"role": "user", "content": todo_snapshot})
+        # Fold the snapshot into a trailing REAL user message so compression
+        # never introduces a synthetic user/user pair or appends a standalone
+        # user-role instruction over prior turns (GHSA-xq8w-9jvx-gm3v / #26979).
+        # Any snapshot merged at an earlier boundary is stripped first so
+        # repeated compactions refresh rather than accumulate todo state.
+        # Scaffolding tails (summary handoff, bare stale snapshot rows) keep
+        # the flagged standalone append / in-place refresh.
+        from agent.context_compressor import (
+            LEGACY_SUMMARY_PREFIX,
+            SUMMARY_PREFIX,
+            _append_text_to_content,
+        )
+
+        merged = False
+        _tail = (
+            compressed[-1]
+            if compressed and isinstance(compressed[-1], dict)
+            else None
+        )
+        if _tail is not None and _tail.get("role") == "user":
+            _stripped = _strip_stale_todo_snapshot(_tail.get("content"))
+            _stripped_text = _extract_message_text(_stripped).lstrip()
+            _is_scaffolding = bool(
+                _tail.get("_todo_snapshot_synthetic")
+                or _tail.get("_compression_synthetic")
+                or _stripped_text.startswith(SUMMARY_PREFIX)
+                or _stripped_text.startswith(LEGACY_SUMMARY_PREFIX)
+            )
+            if not _is_scaffolding and _stripped_text:
+                _snapshot_text = (
+                    f"\n\n{todo_snapshot}"
+                    if isinstance(_stripped, str) and _stripped
+                    else todo_snapshot
+                )
+                _tail["content"] = _append_text_to_content(
+                    _stripped, _snapshot_text
+                )
+                merged = True
+            elif _stripped != _tail.get("content") and not _stripped_text:
+                # The tail was nothing but an earlier snapshot row —
+                # refresh it in place instead of stacking a duplicate.
+                _tail["content"] = todo_snapshot
+                _tail["_todo_snapshot_synthetic"] = True
+                merged = True
+        if not merged:
+            compressed.append({
+                "role": "user",
+                "content": todo_snapshot,
+                "_todo_snapshot_synthetic": True,
+            })
 
     agent._invalidate_system_prompt()
     new_system_prompt = agent._build_system_prompt(system_message)

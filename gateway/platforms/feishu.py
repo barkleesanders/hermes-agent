@@ -3328,13 +3328,6 @@ class FeishuAdapter(BasePlatformAdapter):
     async def _handle_webhook_request(self, request: Any) -> Any:
         remote_ip = (getattr(request, "remote", None) or "unknown")
 
-        # Rate limiting — composite key: app_id:path:remote_ip (matches openclaw key structure).
-        rate_key = f"{self._app_id}:{self._webhook_path}:{remote_ip}"
-        if not self._check_webhook_rate_limit(rate_key):
-            logger.warning("[Feishu] Webhook rate limit exceeded for %s", remote_ip)
-            self._record_webhook_anomaly(remote_ip, "429")
-            return web.Response(status=429, text="Too Many Requests")
-
         # Content-Type guard — Feishu always sends application/json.
         headers = getattr(request, "headers", {}) or {}
         content_type = str(headers.get("Content-Type", "") or "").split(";")[0].strip().lower()
@@ -3383,18 +3376,36 @@ class FeishuAdapter(BasePlatformAdapter):
                 self._record_webhook_anomaly(remote_ip, "401-token")
                 return web.Response(status=401, text="Invalid verification token")
 
+        # Feishu sends url_verification unsigned; the token check above is its only authentication.
+        is_url_verification = payload.get("type") == "url_verification"
+
+        # Timing-safe signature verification (only enforced when encrypt_key is set).
+        if (
+            self._encrypt_key
+            and not is_url_verification
+            and not self._is_webhook_signature_valid(request.headers, body_bytes)
+        ):
+            logger.warning("[Feishu] Webhook rejected: invalid signature from %s", remote_ip)
+            self._record_webhook_anomaly(remote_ip, "401-sig")
+            return web.Response(status=401, text="Invalid signature")
+
+        # Charge the delivery quota only after authentication, so unauthenticated traffic from the
+        # same source address cannot exhaust it and get real Feishu deliveries rejected with 429.
+        # An encrypt-key-only url_verification carries no credential, so it is not charged either.
+        # Composite key: app_id:path:remote_ip (matches openclaw key structure).
+        authenticated = self._verification_token or not is_url_verification
+        rate_key = f"{self._app_id}:{self._webhook_path}:{remote_ip}"
+        if authenticated and not self._check_webhook_rate_limit(rate_key):
+            logger.warning("[Feishu] Webhook rate limit exceeded for %s", remote_ip)
+            self._record_webhook_anomaly(remote_ip, "429")
+            return web.Response(status=429, text="Too Many Requests")
+
         # URL verification challenge — Feishu includes the verification token in
         # challenge requests. Validate the token (above) before reflecting the
         # challenge so an unauthenticated remote request cannot prove endpoint
         # control by getting attacker-supplied challenge data echoed back.
-        if payload.get("type") == "url_verification":
+        if is_url_verification:
             return web.json_response({"challenge": payload.get("challenge", "")})
-
-        # Timing-safe signature verification (only enforced when encrypt_key is set).
-        if self._encrypt_key and not self._is_webhook_signature_valid(request.headers, body_bytes):
-            logger.warning("[Feishu] Webhook rejected: invalid signature from %s", remote_ip)
-            self._record_webhook_anomaly(remote_ip, "401-sig")
-            return web.Response(status=401, text="Invalid signature")
 
         if payload.get("encrypt"):
             logger.error("[Feishu] Encrypted webhook payloads are not supported by Hermes webhook mode")
