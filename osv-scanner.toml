@@ -26,3 +26,8 @@ reason = "CVE-2026-10224 Feishu webhook quota exhaustion: OSV lists no fixed ver
 id = "GHSA-5p65-6hm5-c89p"
 effectiveUntil = 2027-03-21
 reason = "CVE-2026-14625 shell.exec skips check_all_command_guards: NO upstream fix published (advisory and upstream main gateway/session_shell.py checked 2026-12-21). Retired repo; shell.exec lives in tui_gateway/server.py. Short expiry so it is re-checked."
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+effectiveUntil = 2027-01-15
+reason = "Pillow ImageMath divide/modulo crash: no fixed release (OSV last_affected 13.0.0 is the latest Pillow, checked 2026-12-21). It needs an ImageMath divide or modulo with a -1 operand; git grep -i ImageMath over HEAD finds 0 files (control: 32 files import PIL). Re-check at expiry and bump once a fixed release exists."
