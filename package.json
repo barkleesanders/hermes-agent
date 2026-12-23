@@ -10,7 +10,7 @@
     "web"
   ],
   "scripts": {
-    "postinstall": "echo '\u2705 Browser tools ready. Run: python run_agent.py --help'",
+    "postinstall": "echo '✅ Browser tools ready. Run: python run_agent.py --help'",
     "install:root": "npm install --workspaces=false",
     "install:web": "npm install --workspace web",
     "install:tui": "npm install --workspace ui-tui",
@@ -77,7 +77,10 @@
       "rimraf": {
         "glob": "^14.0.6"
       }
-    }
+    },
+    "es-toolkit": "^1.53.1",
+    "parse5": "8.1.1",
+    "http-cache-semantics": "^4.3.0"
   },
   "engines": {
     "node": ">=20.0.0"
