@@ -1,0 +1,15 @@
+{
+  "name": "domutils",
+  "version": "4.1.2-compat.1",
+  "private": true,
+  "description": "domutils 4 plus the predicates it stopped re-exporting, which cheerio-select 2 and css-select 5 still call. Delete once cheerio releases with domutils 4.",
+  "type": "module",
+  "exports": "./index.js",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "domhandler": "^5.0.3",
+    "domutils-v4": "npm:domutils@4.1.2"
+  }
+}

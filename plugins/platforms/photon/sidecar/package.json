@@ -12,7 +12,8 @@
     "node": ">=18.17"
   },
   "dependencies": {
-    "spectrum-ts": "3.1.0"
+    "spectrum-ts": "3.1.0",
+    "domutils": "file:domutils-compat"
   },
   "overrides": {
     "protobufjs": "8.8.1",
@@ -22,6 +23,7 @@
     "@opentelemetry/exporter-trace-otlp-http": "0.218.0",
     "@opentelemetry/exporter-logs-otlp-http": "0.218.0",
     "css-what": "^8.1.0",
-    "parse5": "8.1.1"
+    "parse5": "8.1.1",
+    "domutils": "$domutils"
   }
 }
