@@ -1,0 +1,88 @@
+{
+  "src/components/ChatSidebar.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/LanguageSwitcher.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "src/components/OAuthProvidersCard.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/SidebarStatusStrip.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "src/components/ThemeSwitcher.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "src/contexts/ProfileProvider.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/i18n/context.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 2
+    }
+  },
+  "src/pages/AnalyticsPage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/pages/ConfigPage.tsx": {
+    "react-hooks/preserve-manual-memoization": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "src/pages/LogsPage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/pages/ModelsPage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/pages/PluginsPage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/pages/SessionsPage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 4
+    }
+  },
+  "src/pages/SkillsPage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/plugins/PluginPage.tsx": {
+    "react-hooks/static-components": {
+      "count": 1
+    }
+  },
+  "src/themes/context.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  }
+}

@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -5,6 +6,11 @@ import path from 'path'
 
 export default defineConfig({
   base: './',
+  test: {
+    setupFiles: ['./vitest.setup.ts'],
+    // *.test.cjs are node:test suites, run by `npm run test:desktop:platforms`.
+    exclude: ['**/node_modules/**', '**/dist/**', '**/release/**', 'build/**', 'electron/**/*.test.cjs', 'scripts/**/*.test.cjs']
+  },
   plugins: [react(), tailwindcss()],
   css: {
     // Pin an explicit (empty) PostCSS config. Tailwind is handled entirely by
