@@ -75,12 +75,13 @@
     },
     "temp": {
       "rimraf": {
-        "glob": "^14.0.6"
+        "glob": "15.0.14"
       }
     },
     "es-toolkit": "^1.53.1",
     "parse5": "8.1.1",
-    "http-cache-semantics": "^4.3.0"
+    "http-cache-semantics": "^4.3.0",
+    "glob": "15.0.14"
   },
   "engines": {
     "node": ">=20.0.0"

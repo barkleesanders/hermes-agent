@@ -28,7 +28,8 @@
     "prism-react-renderer": "^2.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "domutils": "file:domutils-compat"
+    "domutils": "file:domutils-compat",
+    "html-minifier-terser": "file:html-minifier-terser-compat"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.9.2",
@@ -49,7 +50,8 @@
       "css-select": "^7.0.0",
       "htmlparser2": "^12.0.0"
     },
-    "domutils": "$domutils"
+    "domutils": "$domutils",
+    "html-minifier-terser": "$html-minifier-terser"
   },
   "browserslist": {
     "production": [
@@ -64,6 +66,6 @@
     ]
   },
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22.13"
   }
 }
