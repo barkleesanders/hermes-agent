@@ -1,0 +1,16 @@
+{
+  "counts": {
+    "apps/desktop/src/app/chat/composer/hooks/use-at-completions.ts": 1,
+    "apps/desktop/src/app/chat/composer/hooks/use-slash-completions.ts": 2,
+    "apps/desktop/src/app/chat/composer/text-utils.ts": 2,
+    "apps/desktop/src/lib/ansi.ts": 1,
+    "apps/desktop/src/lib/commit-changelog.ts": 1,
+    "apps/desktop/src/lib/embedded-images.ts": 1,
+    "apps/desktop/src/lib/markdown-preprocess.ts": 2,
+    "ui-tui/packages/hermes-ink/src/ink/colorize.ts": 2,
+    "ui-tui/packages/hermes-ink/src/ink/parse-keypress.ts": 13,
+    "ui-tui/packages/hermes-ink/src/ink/selection.ts": 1,
+    "ui-tui/src/theme.ts": 1
+  },
+  "method": "static query sites per query file (ci60/count-queries.py)"
+}
